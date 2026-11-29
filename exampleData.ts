@@ -1,5 +1,13 @@
 import { getForeground } from "./lib/theme";
-import { Address, Admin, Answers, GoogleFont, Settings, Theme } from "./schema";
+import {
+  Admin,
+  Answers,
+  BusinessAddress,
+  BusinessHours,
+  GoogleFont,
+  Settings,
+  Theme,
+} from "./schema";
 
 export const InterFont: GoogleFont = {
   family: "Inter",
@@ -77,19 +85,29 @@ export const InterFont: GoogleFont = {
   menu: "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZlhjQ.ttf",
 };
 
-const business_address: Address[] = [
+const business_addresses: BusinessAddress[] = [
   {
-    street_number: "123",
-    street_name: "North Main Street",
-    city: "Chicago",
-    state: "Illinois",
-    state_code: "IL",
-    zip_code: "60600",
-    country: "United States",
-    formatted_address: "123 North Main Street, Chicago, IL 60600, USA",
+    location_id: 0,
+    location_nickname: "",
+    location_address: {
+      street_number: "123",
+      street_name: "North Main Street",
+      city: "Chicago",
+      state: "Illinois",
+      state_code: "IL",
+      zip_code: "60600",
+      country: "United States",
+      formatted_address: "123 North Main Street, Chicago, IL 60600, USA",
+    },
   },
 ];
-const billing_address = business_address[0];
+const billing_address = business_addresses[0].location_address;
+const hours: BusinessHours[] = business_addresses.map(
+  (address: BusinessAddress) => ({
+    location_id: address.location_id,
+    location_hours: null,
+  }),
+);
 
 const [primary_color, secondary_color] = ["#b5451b", "#f5f5f5"]; // Primary color is "Terracotta"
 
@@ -116,6 +134,7 @@ const admin: Admin = {
 };
 const settings: Settings = {
   is_menu_page_enabled: true,
+  online_order_minimum: 0.0,
   is_online_ordering_enabled: true,
   is_scheduled_ordering_enabled: false,
   is_group_ordering_enabled: false,
@@ -143,8 +162,10 @@ export const exmampleAnswers: Answers = {
   slug: "demo",
   site_urls: ["https://demo.eatfea.st"],
   category: "Restaurant",
-  location_type: "brick-and-mortar",
-  business_address,
+  location_type: "single-unit",
+  is_business_open: true,
+  hours,
+  business_addresses,
   billing_address,
   theme,
   admin,

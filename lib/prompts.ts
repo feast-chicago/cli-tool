@@ -1,6 +1,13 @@
 import pkg from "enquirer";
 import { exmampleAnswers, InterFont } from "../exampleData";
-import { Address, AnswersSchema, Settings, Theme } from "../schema";
+import {
+  Address,
+  AnswersSchema,
+  BusinessAddress,
+  BusinessHours,
+  Settings,
+  Theme,
+} from "../schema";
 import { createSlug } from "../utils/slug";
 import { fetchGoogleFonts } from "./fonts";
 import { getForeground } from "./theme";
@@ -626,12 +633,12 @@ export async function gatherAnswers() {
     description,
     phone,
     email,
-    business_address,
+    business_addresses,
     theme,
     admin,
   } = exmampleAnswers;
   const { street_number, street_name, city, zip_code, country } =
-    business_address[0];
+    business_addresses[0].location_address;
   const { primary_color, secondary_color } = theme;
   const { first_name, last_name } = admin;
 
@@ -683,7 +690,16 @@ export async function gatherAnswers() {
       type: "select",
       name: "location_type",
       message: "Location type?",
-      choices: ["brick-and-mortar", "mobile", "hybrid", "multi-unit"],
+      choices: ["single-unit", "multi-unit", "mobile"],
+    },
+    {
+      type: "select",
+      name: "is_business_open",
+      message: "Are you open for business?",
+      choices: [
+        { name: "Yes", value: true },
+        { name: "No", value: false },
+      ],
     },
   ])) as {
     name: string;
@@ -693,6 +709,7 @@ export async function gatherAnswers() {
     email: string;
     category: string;
     location_type: string;
+    is_business_open: boolean;
   };
 
   const businessAddressAnswers = (await prompt([
@@ -899,16 +916,20 @@ export async function gatherAnswers() {
     is_dark_mode_enabled: themeAnswers.is_dark_mode_enabled,
   };
 
-  const formattedBusinessAddress: Address[] = [
+  const formattedBusinessAddress: BusinessAddress[] = [
     {
-      street_number: businessAddressAnswers.street_number,
-      street_name: businessAddressAnswers.street_name,
-      city: businessAddressAnswers.city,
-      state: businessAddressAnswers.state,
-      state_code: states.get(businessAddressAnswers.state) ?? "N/A",
-      zip_code: businessAddressAnswers.zip_code,
-      country: "United States",
-      formatted_address: `${businessAddressAnswers.street_number} ${businessAddressAnswers.street_name}, ${businessAddressAnswers.city}, ${states.get(businessAddressAnswers.state) ?? "N/A"}, USA`,
+      location_id: 0,
+      location_nickname: "",
+      location_address: {
+        street_number: businessAddressAnswers.street_number,
+        street_name: businessAddressAnswers.street_name,
+        city: businessAddressAnswers.city,
+        state: businessAddressAnswers.state,
+        state_code: states.get(businessAddressAnswers.state) ?? "N/A",
+        zip_code: businessAddressAnswers.zip_code,
+        country: "United States",
+        formatted_address: `${businessAddressAnswers.street_number} ${businessAddressAnswers.street_name}, ${businessAddressAnswers.city}, ${states.get(businessAddressAnswers.state) ?? "N/A"}, USA`,
+      },
     },
   ];
   const formattedBillingAddress: Address = {
@@ -921,6 +942,12 @@ export async function gatherAnswers() {
     country: "United States",
     formatted_address: `${billingAddressAnswers.street_number} ${billingAddressAnswers.street_name}, ${billingAddressAnswers.city}, ${states.get(billingAddressAnswers.state) ?? "N/A"}, USA`,
   };
+  const formattedHours: BusinessHours[] = formattedBusinessAddress.map(
+    (address) => ({
+      location_id: address.location_id,
+      location_hours: null,
+    }),
+  );
 
   const adminAnswers = await prompt([
     {
@@ -1029,6 +1056,7 @@ export async function gatherAnswers() {
     is_online_ordering_enabled: selectedSettings.includes(
       "is_online_ordering_enabled",
     ),
+    online_order_minimum: 0.0,
     is_scheduled_ordering_enabled: selectedSettings.includes(
       "is_scheduled_ordering_enabled",
     ),
@@ -1057,6 +1085,7 @@ export async function gatherAnswers() {
   const slug = createSlug(businessIdentityAnswers.name);
   const answers = AnswersSchema.parse({
     ...businessIdentityAnswers,
+    hours: formattedHours,
     slug,
     site_urls: [`https://${slug}.eatfea.st`],
     business_address: formattedBusinessAddress,
