@@ -2,9 +2,9 @@ import pkg from "enquirer";
 import { exmampleAnswers, InterFont } from "../exampleData";
 import {
   Address,
+  Answers,
   AnswersSchema,
-  BusinessAddress,
-  BusinessHours,
+  Location,
   Settings,
   Theme,
 } from "../schema";
@@ -627,18 +627,9 @@ export async function gatherAnswers() {
     ]);
   }
 
-  const {
-    name,
-    tagline,
-    description,
-    phone,
-    email,
-    business_addresses,
-    theme,
-    admin,
-  } = exmampleAnswers;
-  const { street_number, street_name, city, zip_code, country } =
-    business_addresses[0].location_address;
+  const { name, tagline, description, locations, theme, admin } =
+    exmampleAnswers;
+  const { email, phone } = locations[0];
   const { primary_color, secondary_color } = theme;
   const { first_name, last_name } = admin;
 
@@ -662,9 +653,102 @@ export async function gatherAnswers() {
       initial: description,
     },
     {
+      type: "select",
+      name: "category",
+      message: "Business category?",
+      choices: ["Restaurant", "Cafe", "Bar", "Bakery", "Food truck", "Other"],
+    },
+    {
+      type: "select",
+      name: "is_business_open",
+      message: "Are you open for business?",
+      choices: [
+        { name: "Yes", value: true },
+        { name: "No", value: false },
+      ],
+    },
+  ])) as {
+    name: Answers["name"];
+    tagline: Answers["tagline"];
+    description: Answers["description"];
+    category: Answers["category"];
+    is_business_open: Answers["is_business_open"];
+  };
+
+  const { is_mobile } = (await prompt([
+    {
+      type: "select",
+      name: "is_mobile",
+      message: "Is this a mobile business?",
+      choices: [
+        { name: "Yes", value: true },
+        { name: "No", value: false },
+      ],
+    },
+  ])) as { is_mobile: boolean };
+
+  const locationAddressAnswers = is_mobile
+    ? null
+    : ((await prompt([
+        {
+          type: "select",
+          name: "location_type",
+          message: "Location type?",
+          choices: ["brick-and-mortar", "mobile", "hybrid"],
+        },
+        {
+          type: "input",
+          name: "street_number",
+          message: "Location street number?",
+          initial: locations[0].address?.street_number,
+        },
+        {
+          type: "input",
+          name: "street_name",
+          message: "Location street name?",
+          initial: locations[0].address?.street_name,
+        },
+        {
+          type: "input",
+          name: "city",
+          message: "Location city?",
+          initial: locations[0].address?.city,
+        },
+        {
+          type: "select",
+          name: "state",
+          message: "Location state?",
+          choices: [
+            "Illinois",
+            // "Indiana",
+          ],
+        },
+        {
+          type: "input",
+          name: "zip_code",
+          message: "Location zip code?",
+          initial: locations[0].address?.zip_code,
+        },
+        {
+          type: "input",
+          name: "country",
+          message: "Location country?",
+          initial: locations[0].address?.country,
+        },
+      ])) as {
+        street_number: Address["street_number"];
+        street_name: Address["street_name"];
+        city: Address["city"];
+        state: Address["state"];
+        zip_code: Address["zip_code"];
+        country: Address["country"];
+      });
+
+  const locationContactAnswers = (await prompt([
+    {
       type: "number",
       name: "phone",
-      message: "Business phone?",
+      message: "Location phone?",
       initial: phone,
       // TODO: Fix the validation.
       // validate: (value) =>
@@ -677,88 +761,12 @@ export async function gatherAnswers() {
     {
       type: "input",
       name: "email",
-      message: "Business email?",
+      message: "Location email?",
       initial: email,
     },
-    {
-      type: "select",
-      name: "category",
-      message: "Business category?",
-      choices: ["Restaurant", "Cafe", "Bar", "Bakery", "Food truck", "Other"],
-    },
-    {
-      type: "select",
-      name: "location_type",
-      message: "Location type?",
-      choices: ["single-unit", "multi-unit", "mobile"],
-    },
-    {
-      type: "select",
-      name: "is_business_open",
-      message: "Are you open for business?",
-      choices: [
-        { name: "Yes", value: true },
-        { name: "No", value: false },
-      ],
-    },
   ])) as {
-    name: string;
-    tagline: string;
-    description: string;
-    phone: string;
-    email: string;
-    category: string;
-    location_type: string;
-    is_business_open: boolean;
-  };
-
-  const businessAddressAnswers = (await prompt([
-    {
-      type: "input",
-      name: "street_number",
-      message: "Business address street number?",
-      initial: street_number,
-    },
-    {
-      type: "input",
-      name: "street_name",
-      message: "Business address street name?",
-      initial: street_name,
-    },
-    {
-      type: "input",
-      name: "city",
-      message: "Business address city?",
-      initial: city,
-    },
-    {
-      type: "select",
-      name: "state",
-      message: "Business address state?",
-      choices: [
-        "Illinois",
-        // "Indiana",
-      ],
-    },
-    {
-      type: "input",
-      name: "zip_code",
-      message: "Business address zip code?",
-      initial: zip_code,
-    },
-    {
-      type: "input",
-      name: "country",
-      message: "Business address country?",
-      initial: country,
-    },
-  ])) as {
-    street_number: string;
-    street_name: string;
-    city: string;
-    state: string;
-    zip_code: string;
-    country: string;
+    phone: Location["phone"];
+    email: Location["email"];
   };
 
   const { is_billing_same_as_business } = (await prompt([
@@ -773,70 +781,61 @@ export async function gatherAnswers() {
     },
   ])) as { is_billing_same_as_business: boolean };
 
-  const billingAddressAnswers = is_billing_same_as_business
-    ? {
-        street_number: businessAddressAnswers.street_number,
-        street_name: businessAddressAnswers.street_name,
-        city: businessAddressAnswers.city,
-        state: businessAddressAnswers.state,
-        zip_code: businessAddressAnswers.zip_code,
-        country: businessAddressAnswers.country,
-      }
-    : ((await prompt([
-        {
-          type: "input",
-          name: "street_number",
-          message: "Billing address street number?",
-        },
-        {
-          type: "input",
-          name: "street_name",
-          message: "Billing address street name?",
-        },
-        {
-          type: "input",
-          name: "city",
-          message: "Billing address city?",
-        },
-        {
-          type: "select",
-          name: "state",
-          message: "Billing address state?",
-          choices: [
-            "Illinois",
-            // "Indiana",
-          ],
-        },
-        {
-          type: "input",
-          name: "zip_code",
-          message: "Billing address zip code?",
-        },
-        {
-          type: "input",
-          name: "country",
-          message: "Billing address country?",
-        },
-      ])) as {
-        street_number: string;
-        street_name: string;
-        city: string;
-        state: string;
-        zip_code: string;
-        country: string;
-      });
+  const billingAddressAnswers =
+    is_billing_same_as_business && locationAddressAnswers
+      ? {
+          street_number: locationAddressAnswers.street_number,
+          street_name: locationAddressAnswers.street_name,
+          city: locationAddressAnswers.city,
+          state: locationAddressAnswers.state,
+          zip_code: locationAddressAnswers.zip_code,
+          country: locationAddressAnswers.country,
+        }
+      : ((await prompt([
+          {
+            type: "input",
+            name: "street_number",
+            message: "Billing address street number?",
+          },
+          {
+            type: "input",
+            name: "street_name",
+            message: "Billing address street name?",
+          },
+          {
+            type: "input",
+            name: "city",
+            message: "Billing address city?",
+          },
+          {
+            type: "select",
+            name: "state",
+            message: "Billing address state?",
+            choices: [
+              "Illinois",
+              // "Indiana",
+            ],
+          },
+          {
+            type: "input",
+            name: "zip_code",
+            message: "Billing address zip code?",
+          },
+          {
+            type: "input",
+            name: "country",
+            message: "Billing address country?",
+          },
+        ])) as {
+          street_number: Address["street_number"];
+          street_name: Address["street_name"];
+          city: Address["city"];
+          state: Address["state"];
+          zip_code: Address["zip_code"];
+          country: Address["country"];
+        });
 
-  type ThemeAnswers = {
-    platform_theme: typeof theme.platform_theme;
-    primary_color: typeof theme.primary_color;
-    secondary_color: typeof theme.secondary_color;
-    primary_font: string;
-    secondary_font: string;
-    radius: typeof theme.radius;
-    is_dark_mode_enabled: typeof theme.is_dark_mode_enabled;
-  };
-
-  const themeAnswers = await prompt<ThemeAnswers>([
+  const themeAnswers = (await prompt([
     {
       type: "select",
       name: "platform_theme",
@@ -892,7 +891,15 @@ export async function gatherAnswers() {
       message: "Enable dark mode?",
       initial: true,
     },
-  ]);
+  ])) as {
+    platform_theme: Theme["platform_theme"];
+    primary_color: Theme["primary_color"];
+    secondary_color: Theme["secondary_color"];
+    primary_font: Theme["primary_font"];
+    secondary_font: Theme["secondary_font"];
+    radius: Theme["radius"];
+    is_dark_mode_enabled: Theme["is_dark_mode_enabled"];
+  };
 
   const formattedTheme: Theme = {
     platform_theme: themeAnswers.platform_theme,
@@ -904,34 +911,27 @@ export async function gatherAnswers() {
     secondary_color_foreground: themeAnswers.secondary_color
       ? getForeground(themeAnswers.secondary_color)
       : null,
-    primary_font: JSON.parse(
-      fontMap.get(themeAnswers.primary_font) ?? JSON.stringify(InterFont),
-    ),
-    secondary_font: JSON.parse(
-      fontMap.get(themeAnswers.secondary_font) ?? JSON.stringify(InterFont),
-    ),
+    primary_font: themeAnswers.primary_font ?? InterFont,
+    secondary_font: themeAnswers.secondary_font ?? InterFont,
     letter_spacing: 0,
     padding: 0.25,
     radius: themeAnswers.radius,
     is_dark_mode_enabled: themeAnswers.is_dark_mode_enabled,
   };
 
-  const formattedBusinessAddress: BusinessAddress[] = [
-    {
-      location_id: 0,
-      location_nickname: "",
-      location_address: {
-        street_number: businessAddressAnswers.street_number,
-        street_name: businessAddressAnswers.street_name,
-        city: businessAddressAnswers.city,
-        state: businessAddressAnswers.state,
-        state_code: states.get(businessAddressAnswers.state) ?? "N/A",
-        zip_code: businessAddressAnswers.zip_code,
+  const formattedBusinessAddress: Location["address"] = locationAddressAnswers
+    ? {
+        street_number: locationAddressAnswers.street_number,
+        street_name: locationAddressAnswers.street_name,
+        city: locationAddressAnswers.city,
+        state: locationAddressAnswers.state,
+        state_code: states.get(locationAddressAnswers.state) ?? "N/A",
+        zip_code: locationAddressAnswers.zip_code,
         country: "United States",
-        formatted_address: `${businessAddressAnswers.street_number} ${businessAddressAnswers.street_name}, ${businessAddressAnswers.city}, ${states.get(businessAddressAnswers.state) ?? "N/A"}, USA`,
-      },
-    },
-  ];
+        formatted_address: `${locationAddressAnswers.street_number} ${locationAddressAnswers.street_name}, ${locationAddressAnswers.city}, ${states.get(locationAddressAnswers.state) ?? "N/A"}, USA`,
+      }
+    : null;
+
   const formattedBillingAddress: Address = {
     street_number: billingAddressAnswers.street_number,
     street_name: billingAddressAnswers.street_name,
@@ -942,12 +942,16 @@ export async function gatherAnswers() {
     country: "United States",
     formatted_address: `${billingAddressAnswers.street_number} ${billingAddressAnswers.street_name}, ${billingAddressAnswers.city}, ${states.get(billingAddressAnswers.state) ?? "N/A"}, USA`,
   };
-  const formattedHours: BusinessHours[] = formattedBusinessAddress.map(
-    (address) => ({
-      location_id: address.location_id,
-      location_hours: null,
-    }),
-  );
+
+  const location: Location = {
+    id: crypto.randomUUID(),
+    name: "",
+    is_mobile,
+    address: formattedBusinessAddress,
+    hours: null,
+    phone: locationContactAnswers.phone,
+    email: locationContactAnswers.email,
+  };
 
   const adminAnswers = await prompt([
     {
@@ -1083,12 +1087,11 @@ export async function gatherAnswers() {
   };
 
   const slug = createSlug(businessIdentityAnswers.name);
-  const answers = AnswersSchema.parse({
+  const answers: Answers = AnswersSchema.parse({
     ...businessIdentityAnswers,
-    hours: formattedHours,
     slug,
     site_urls: [`https://${slug}.eatfea.st`],
-    business_address: formattedBusinessAddress,
+    locations: [location],
     billing_address: formattedBillingAddress,
     theme: formattedTheme,
     admin: { ...adminAnswers },

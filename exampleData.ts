@@ -1,10 +1,10 @@
 import { getForeground } from "./lib/theme";
 import {
+  Address,
   Admin,
   Answers,
-  BusinessAddress,
-  BusinessHours,
   GoogleFont,
+  Location,
   Settings,
   Theme,
 } from "./schema";
@@ -85,29 +85,18 @@ export const InterFont: GoogleFont = {
   menu: "https://fonts.gstatic.com/s/inter/v20/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZlhjQ.ttf",
 };
 
-const business_addresses: BusinessAddress[] = [
-  {
-    location_id: 0,
-    location_nickname: "",
-    location_address: {
-      street_number: "123",
-      street_name: "North Main Street",
-      city: "Chicago",
-      state: "Illinois",
-      state_code: "IL",
-      zip_code: "60600",
-      country: "United States",
-      formatted_address: "123 North Main Street, Chicago, IL 60600, USA",
-    },
-  },
-];
-const billing_address = business_addresses[0].location_address;
-const hours: BusinessHours[] = business_addresses.map(
-  (address: BusinessAddress) => ({
-    location_id: address.location_id,
-    location_hours: null,
-  }),
-);
+const address: Address = {
+  street_number: "123",
+  street_name: "North Main Street",
+  city: "Chicago",
+  state: "Illinois",
+  state_code: "IL",
+  zip_code: "60600",
+  country: "United States",
+  formatted_address: "123 North Main Street, Chicago, IL 60600, USA",
+};
+
+const billing_address = address;
 
 const [primary_color, secondary_color] = ["#b5451b", "#f5f5f5"]; // Primary color is "Terracotta"
 
@@ -151,21 +140,27 @@ const settings: Settings = {
   is_payment_details_submitted: true,
 };
 
+const location: Location = {
+  id: "example-location",
+  name: "",
+  address,
+  is_mobile: false,
+  phone: 13125550100,
+  email: "test@example.com",
+  hours: null,
+};
+
 export const exampleOrgId = "org_3EUnXGKFGGqs8w2mABeVmtTPLog";
 export const exmampleAnswers: Answers = {
   name: "Example Restaurant",
   tagline: "An example tagline.",
   description:
     "Lorem ipsum dolor sit amet consectetur adipiscing elit. Dolor sit amet consectetur adipiscing elit quisque faucibus.",
-  phone: 13125550100,
-  email: "test@example.com",
   slug: "demo",
   site_urls: ["https://demo.eatfea.st"],
   category: "Restaurant",
-  location_type: "single-unit",
   is_business_open: true,
-  hours,
-  business_addresses,
+  locations: [location],
   billing_address,
   theme,
   admin,
