@@ -7,7 +7,7 @@ import {
   Location,
   Settings,
   Theme,
-} from "./schema";
+} from "./types/business";
 
 export const InterFont: GoogleFont = {
   family: "Inter",

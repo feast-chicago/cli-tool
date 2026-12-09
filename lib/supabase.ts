@@ -1,7 +1,8 @@
 import "@dotenvx/dotenvx/config";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import ora from "ora";
-import { Answers, Business, SiteLayout } from "../schema";
+import { Answers, Business } from "../types/business";
+import { SiteLayout } from "../types/layout";
 
 let client: SupabaseClient | null = null;
 

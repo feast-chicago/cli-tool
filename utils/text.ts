@@ -1,4 +1,4 @@
-import { SOCIAL_PLATFORMS, SocialPlatform } from "../schema";
+import { SOCIAL_PLATFORMS, SocialPlatform } from "../types/layout";
 
 export function toProperCase(text: string | null) {
   if (!text) return "";

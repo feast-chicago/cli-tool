@@ -1,5 +1,5 @@
 import "@dotenvx/dotenvx/config";
-import { GoogleFont } from "../schema";
+import { GoogleFont } from "../types/business";
 
 interface GoogleFontsResponse {
   items: GoogleFont[];

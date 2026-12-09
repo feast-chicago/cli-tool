@@ -27,7 +27,8 @@ export function buildUtils(allowEditing: boolean): string {
   );
 
   return `${[
-    'import { SOCIAL_PLATFORMS, SocialPlatform, Theme } from "@/schema";',
+    'import { Theme } from "@/types/business";',
+    'import { SOCIAL_PLATFORMS, SocialPlatform } from "@/types/layout";',
     'import { clsx, type ClassValue } from "clsx";',
     'import { oklch, parse } from "culori";',
     'import { twMerge } from "tailwind-merge";',

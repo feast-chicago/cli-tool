@@ -1,5 +1,5 @@
 import { oklch, parse } from "culori";
-import { Theme } from "../schema";
+import { Theme } from "../types/business";
 import { formatNumber } from "../utils/math";
 
 interface ThemeVars {

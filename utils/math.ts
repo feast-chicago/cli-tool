@@ -1,4 +1,4 @@
-export function formatNumber(number: Number): string {
+export function formatNumber(number: number): string {
   return number.toFixed(3).replace(/\.?0+$/, "");
 }
 

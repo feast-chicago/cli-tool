@@ -7,7 +7,7 @@ import {
   Location,
   Settings,
   Theme,
-} from "../schema";
+} from "../types/business";
 import { createSlug } from "../utils/slug";
 import { fetchGoogleFonts } from "./fonts";
 import { getForeground } from "./theme";
