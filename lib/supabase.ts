@@ -3,6 +3,7 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import ora from "ora";
 import { Answers, Business } from "../types/business";
 import { SiteLayout } from "../types/layout";
+import { Menu } from "../types/menu";
 
 let client: SupabaseClient | null = null;
 
@@ -34,10 +35,13 @@ export async function createBusiness(answers: Answers, orgId: string) {
     gallery: [],
     catering: [],
   };
+  const menus: Menu[] = [];
+
   const newBusiness: Business = {
     id: orgId,
     ...answers,
     layout,
+    menus,
     created_at,
     updated_at: created_at,
   };
